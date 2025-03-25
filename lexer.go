@@ -11,7 +11,7 @@ type TokenType string
 const (
 	EOF            TokenType = "EOF"
 	IDENTIFIER     TokenType = "IDENTIFIER"
-	KEYWORD_MAIN   TokenType = "MAINPRGM"
+	KEYWORD_MAIN   TokenType = "MainPrgm"
 	KEYWORD_VAR    TokenType = "VAR"
 	KEYWORD_LET    TokenType = "LET"
 	KEYWORD_DEFINE TokenType = "DEFINE"
