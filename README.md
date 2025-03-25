@@ -4,17 +4,17 @@ creating a go compiler for miniSoft a language created at USTHB
 # ✅ To-Do's
 
 ## **🚀 Phase 1: Project Setup**
-- [ ] Set up a Go project 
+- [x] Set up a Go project 
 - [ ] Choose WebAssembly build system: 
-- [ ] Create a simple file for testing
+- [x] Create a simple file for testing
 - [ ] Set up a test framework 
 ---
 
 ## **📝 Phase 2: Build the Compiler Components**
 ### **1️⃣ Lexical Analysis (Lexer)**
-- [ ] Define token types (keywords, identifiers, numbers, symbols)
-- [ ] Implement a **lexer** to convert source code into tokens
-- [ ] Handle whitespace and unexpected tokens
+- [x] Define token types (keywords, identifiers, numbers, symbols)
+- [x] Implement a **lexer** to convert source code into tokens
+- [x] Handle whitespace and unexpected tokens
 - [ ] Write tests for the lexer
 
 ### **2️⃣ Syntax Analysis (Parser)**
