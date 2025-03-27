@@ -6,6 +6,8 @@ MainPrgm L3_software;
 	BeginPg
 	{
 		x := 5;
+		x := -4;
+		x := (-4);
 		y := x + 10;
 		if (y > 5) then {
 			output("Value of y: ", y);
