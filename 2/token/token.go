@@ -1,5 +1,10 @@
 package token
 
+import (
+	"strings"
+	"unicode"
+)
+
 type TokenType string
 
 const (
@@ -52,8 +57,8 @@ const (
 	FUNCTION = "FUNCTION"
 	LET      = "LET"
 	VAR		 = "VAR"
-	INTTYPE 	 = "INT"
-	FLOATTYPE 	 = "FLOAT"
+	INTTYPE 	 = "INTTYPE"
+	FLOATTYPE 	 = "FLOATYPE"
 	CONST  	 = "CONST"
 	BEGIN    = "BEGIN"
 	DEFINE_W = "DEFINE_W"
@@ -89,22 +94,24 @@ var keywords = map[string]TokenType{
 	"return": RETURN,
 	"Int": INTTYPE,
 	"Float": FLOATTYPE,
+	"AND":	 AND,
+	"OR":	 OR,
 
 	"MainPrgm": MAINPRGM,
 	"Var":		 VAR,	
 	"@define": DEFINE_W,
 	"Const":   CONST,
-	"BginPg":  BEGIN,
+	"BeginPg":  BEGIN,
 	"EndPg":   END,
-	"Then":    THEN,
-	"Do": 	   DO,
-	"While":   WHILE,
-	"For":	   FOR,
-	"From":	   FROM,
-	"To":	   TO,
-	"Step":	   STEP,
-	"Input":   INPUT,
-	"Output":  OUTPUT,
+	"then":    THEN,
+	"do": 	   DO,
+	"while":   WHILE,
+	"for":	   FOR,
+	"from":	   FROM,
+	"to":	   TO,
+	"step":	   STEP,
+	"input":   INPUT,
+	"output":  OUTPUT,
 	
 }
 
@@ -112,5 +119,14 @@ func LookupIdent(ident string) TokenType {
 	if tok, ok := keywords[ident]; ok {
 		return tok
 	}
+	if len(ident)>14 || ident[len(ident)-1] == '_' || strings.Contains(ident, "__") || containsUppercaseAfterFirst(ident) { return ILLEGAL}
 	return IDENT
 }
+
+func containsUppercaseAfterFirst(s string) bool {
+    if len(s) < 2 {
+        return false
+    }
+    return strings.IndexFunc(s[1:], unicode.IsUpper) != -1
+}
+
