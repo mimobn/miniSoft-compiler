@@ -110,9 +110,32 @@ func (l *Lexer) NextToken() token.Token {
 				return tok
 			}
 	
-		//	}
-		//}else if l.peekChar() == '-' {
+			}
+		}else if l.peekChar() == '-' {
+			ch := l.ch
+			l.readChar()
 			
+			literal := string(ch) + string(l.ch)
+			if isDigit(l.peekChar()) {
+				l.readChar()
+				tok.Type = token.NSIGNEDINT
+			var isDecimal bool
+			
+			tok.Literal, isDecimal = l.readNumber()
+			tok.Literal = literal + tok.Literal
+			if isDecimal {
+				tok.Type = token.NSIGNEDFLOAT
+			}
+			
+			if l.ch== ')' {
+				tok.Literal = tok.Literal + string(l.ch)
+				l.readChar()
+				return tok
+			}else{
+				tok.Type = token.ILLEGAL
+				return tok
+			}
+		
  		}else{
 		tok = newToken(token.LPAREN, l.ch)
 		}
