@@ -164,7 +164,17 @@ func (l *Lexer) NextToken() token.Token {
 				tok.Type = token.FLOAT
 			}
 			return tok
-		} else {
+		} else if l.ch == '@'{
+			l.readChar()
+			tok.Literal = "@" +l.readIdentifier()
+			if tok.Literal == "define" {
+			tok.Type = token.DEFINE_W	
+			return tok
+			}else{
+				tok.Type = token.ILLEGAL
+				return tok
+			}
+		}else {
 			tok = newToken(token.ILLEGAL, l.ch)
 		}
 	}
