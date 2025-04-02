@@ -15,7 +15,8 @@ creating a go compiler for miniSoft a language created at USTHB
 - [x] Define token types (keywords, identifiers, numbers, symbols)
 - [x] Implement a **lexer** to convert source code into tokens
 - [x] Handle whitespace and unexpected tokens
-- [ ] Write tests for the lexer
+- [x] Write tests for the lexer
+- [ ] Handle comments
 
 ### **2️⃣ Syntax Analysis (Parser)**
 - [ ] Define an **Abstract Syntax Tree (AST)** structure
