@@ -20,6 +20,9 @@ type MinisoftParserListener interface {
 	// EnterDeclarationList is called when entering the declarationList production.
 	EnterDeclarationList(c *DeclarationListContext)
 
+	// EnterParameters is called when entering the parameters production.
+	EnterParameters(c *ParametersContext)
+
 	// EnterType is called when entering the type production.
 	EnterType(c *TypeContext)
 
@@ -59,6 +62,9 @@ type MinisoftParserListener interface {
 	// EnterPrimary is called when entering the primary production.
 	EnterPrimary(c *PrimaryContext)
 
+	// EnterCall is called when entering the call production.
+	EnterCall(c *CallContext)
+
 	// EnterCondition is called when entering the condition production.
 	EnterCondition(c *ConditionContext)
 
@@ -85,6 +91,9 @@ type MinisoftParserListener interface {
 
 	// ExitDeclarationList is called when exiting the declarationList production.
 	ExitDeclarationList(c *DeclarationListContext)
+
+	// ExitParameters is called when exiting the parameters production.
+	ExitParameters(c *ParametersContext)
 
 	// ExitType is called when exiting the type production.
 	ExitType(c *TypeContext)
@@ -124,6 +133,9 @@ type MinisoftParserListener interface {
 
 	// ExitPrimary is called when exiting the primary production.
 	ExitPrimary(c *PrimaryContext)
+
+	// ExitCall is called when exiting the call production.
+	ExitCall(c *CallContext)
 
 	// ExitCondition is called when exiting the condition production.
 	ExitCondition(c *ConditionContext)

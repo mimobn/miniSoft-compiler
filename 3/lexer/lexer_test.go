@@ -3,7 +3,7 @@ package lexer
 import (
 	"testing"
 
-	"miniSoft/token"
+	"minisoft-compiler/token"
 )
 
 func TestNextToken(t *testing.T) {

@@ -1,6 +1,7 @@
 // Code generated from grammar/MinisoftParser.g4 by ANTLR 4.13.2. DO NOT EDIT.
 
 package parser // MinisoftParser
+
 import "github.com/antlr4-go/antlr/v4"
 
 // A complete Visitor for a parse tree produced by MinisoftParser.
@@ -18,6 +19,9 @@ type MinisoftParserVisitor interface {
 
 	// Visit a parse tree produced by MinisoftParser#declarationList.
 	VisitDeclarationList(ctx *DeclarationListContext) interface{}
+
+	// Visit a parse tree produced by MinisoftParser#parameters.
+	VisitParameters(ctx *ParametersContext) interface{}
 
 	// Visit a parse tree produced by MinisoftParser#type.
 	VisitType(ctx *TypeContext) interface{}
@@ -57,6 +61,9 @@ type MinisoftParserVisitor interface {
 
 	// Visit a parse tree produced by MinisoftParser#primary.
 	VisitPrimary(ctx *PrimaryContext) interface{}
+
+	// Visit a parse tree produced by MinisoftParser#call.
+	VisitCall(ctx *CallContext) interface{}
 
 	// Visit a parse tree produced by MinisoftParser#condition.
 	VisitCondition(ctx *ConditionContext) interface{}

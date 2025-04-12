@@ -1,6 +1,8 @@
 lexer grammar MinisoftLexer;
 
 // Keywords
+FN : 'fn';
+RETURN : 'return';
 MAINPRGRM  : 'MainPrgrm';
 INT_TYPE   : 'Int';
 FLOAT_TYPE : 'Float';
@@ -69,7 +71,7 @@ REEL       : [0-9]+ DOT [0-9]+;
 STRING     : '"' (~["\r\n\\] | EscapeSequence)* '"';
 
 // Comment rules
-COMMENT_SINGLE : '<' [ \t\r\n]* '!-' ~[-]* '-' [ \t\r\n]* '!>' -> skip;
+COMMENT_SINGLE : '<' [ \t\r\n]* '!-' ~[\r\n]*? '-' [ \t]* '!>' -> skip;
 COMMENT_MULTI  : '{--' .*? '--}' -> skip;
 
 // Whitespace

@@ -45,6 +45,12 @@ func (s *BaseMinisoftParserListener) EnterDeclarationList(ctx *DeclarationListCo
 // ExitDeclarationList is called when production declarationList is exited.
 func (s *BaseMinisoftParserListener) ExitDeclarationList(ctx *DeclarationListContext) {}
 
+// EnterParameters is called when production parameters is entered.
+func (s *BaseMinisoftParserListener) EnterParameters(ctx *ParametersContext) {}
+
+// ExitParameters is called when production parameters is exited.
+func (s *BaseMinisoftParserListener) ExitParameters(ctx *ParametersContext) {}
+
 // EnterType is called when production type is entered.
 func (s *BaseMinisoftParserListener) EnterType(ctx *TypeContext) {}
 
@@ -122,6 +128,12 @@ func (s *BaseMinisoftParserListener) EnterPrimary(ctx *PrimaryContext) {}
 
 // ExitPrimary is called when production primary is exited.
 func (s *BaseMinisoftParserListener) ExitPrimary(ctx *PrimaryContext) {}
+
+// EnterCall is called when production call is entered.
+func (s *BaseMinisoftParserListener) EnterCall(ctx *CallContext) {}
+
+// ExitCall is called when production call is exited.
+func (s *BaseMinisoftParserListener) ExitCall(ctx *CallContext) {}
 
 // EnterCondition is called when production condition is entered.
 func (s *BaseMinisoftParserListener) EnterCondition(ctx *ConditionContext) {}

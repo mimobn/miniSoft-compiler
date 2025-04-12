@@ -52,6 +52,7 @@ func (s *InputStatement) TokenLiteral() string { return "input" }
 
 // OutputStatement represents an output statement
 type OutputStatement struct {
+	Values     []Expression
 	Message    string // empty if no message
 	Expression Expression
 }

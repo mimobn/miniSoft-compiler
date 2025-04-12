@@ -1,7 +1,7 @@
 package lexer
 
 import (
-	"miniSoft/token"
+	"minisoft-compiler/token"
 )
 
 type Lexer struct {

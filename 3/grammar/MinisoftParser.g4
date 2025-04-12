@@ -3,7 +3,7 @@ parser grammar MinisoftParser;
 options { tokenVocab=MinisoftLexer; }
 
 program
-    : MAINPRGRM ID SEMICOLON VAR declaration* BEGIN_PROG instructions END_PROG SEMICOLON
+    : MAINPRGRM ID SEMICOLON VAR declaration* BEGIN_PROG instructions END_PROG SEMICOLON EOF
     ;
 
 block
@@ -15,11 +15,12 @@ declaration
     ;
 
 declarationList
-    : LET ID COLON type
-    | LET ID COMMA ID COLON type
-    | LET ID COLON LBRACK type SEMICOLON ENTIER RBRACK
+    : LET ID (COMMA ID)* COLON (type | LBRACK type SEMICOLON ENTIER RBRACK)
+    | LET ID EQUALS FN LPAREN parameters? RPAREN COLON type LBRACE RETURN expression SEMICOLON RBRACE
     | DEFINE CONST ID COLON type EQUALS constant
     ;
+
+parameters : ID COLON type (COMMA ID COLON type)* ;
 
 type
     : INT_TYPE
@@ -34,7 +35,7 @@ constant
     ;
 
 instructions
-    : (instruction (SEMICOLON | /* empty for control structures */)?)*
+    : (instruction SEMICOLON?)*
     ;
 
 instruction
@@ -87,8 +88,11 @@ primary
     | ID
     | ID LBRACK expression RBRACK
     | LPAREN expression RPAREN
+    | call
     | NOT LPAREN expression RPAREN
     ;
+
+call : ID LPAREN (expression (COMMA expression)*)? RPAREN ;
 
 condition
     : IF LPAREN expression RPAREN THEN block (ELSE block)?

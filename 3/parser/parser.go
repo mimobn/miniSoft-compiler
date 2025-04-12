@@ -1,46 +1,57 @@
 package parser
 
 import (
-	"minisoft-compiler/ast"
-
+	"fmt"
 	"github.com/antlr4-go/antlr/v4"
+	"minisoft-compiler/ast"
+	"os"
+	"strings"
 )
 
-// Parser represents the Minisoft language parser
-type Parser struct {
-	visitor *ASTVisitor
-}
+type Parser struct{}
 
-// NewParser creates a new Parser instance
-func NewParser() *Parser {
-	return &Parser{
-		visitor: NewASTVisitor(),
-	}
-}
-
-// ParseFile parses a Minisoft source file and returns the AST
-func (p *Parser) ParseFile(filename string) (*ast.Program, error) {
-	// Create an input stream from the file
-	input, err := antlr.NewFileStream(filename)
+func NewParser() *Parser { return &Parser{} }
+func (p *Parser) ParseFile(path string) (*ast.Program, error) {
+	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err
 	}
+	return p.Parse(string(data))
+}
 
-	// Create a lexer
-	lexer := NewMinisoftLexer(input)
-	stream := antlr.NewCommonTokenStream(lexer, 0)
+type diagnostics struct {
+	*antlr.DefaultErrorListener
+	messages []string
+}
 
-	// Create a parser
-	parser := NewMinisoftParser(stream)
-
-	// Get the root of the parse tree
-	tree := parser.Program()
-
-	// Visit the parse tree and build the AST
-	result := p.visitor.Visit(tree)
-	if program, ok := result.(*ast.Program); ok {
-		return program, nil
+func (d *diagnostics) SyntaxError(_ antlr.Recognizer, _ interface{}, line, col int, msg string, _ antlr.RecognitionException) {
+	d.messages = append(d.messages, fmt.Sprintf("%d:%d: %s", line, col+1, msg))
+}
+func (p *Parser) Parse(source string) (*ast.Program, error) {
+	d := &diagnostics{DefaultErrorListener: antlr.NewDefaultErrorListener()}
+	l := NewMinisoftLexer(antlr.NewInputStream(source))
+	l.RemoveErrorListeners()
+	l.AddErrorListener(d)
+	tokens := antlr.NewCommonTokenStream(l, 0)
+	tokens.Fill()
+	for _, t := range tokens.GetAllTokens() {
+		if t.GetTokenType() == MinisoftLexerID {
+			if err := ast.ValidateIdentifier(t.GetText()); err != nil {
+				d.SyntaxError(nil, nil, t.GetLine(), t.GetColumn(), err.Error(), nil)
+			}
+		}
 	}
-
-	return nil, nil
+	a := NewMinisoftParser(tokens)
+	a.RemoveErrorListeners()
+	a.AddErrorListener(d)
+	tree := a.Program()
+	if len(d.messages) > 0 {
+		return nil, fmt.Errorf("%s", strings.Join(d.messages, "\n"))
+	}
+	v := NewASTVisitor()
+	program := v.program(tree)
+	if v.err != nil {
+		return nil, v.err
+	}
+	return program, nil
 }

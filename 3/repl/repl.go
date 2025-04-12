@@ -4,8 +4,8 @@ import (
 	"bufio"
 	"fmt"
 	"io"
-	"miniSoft/lexer"
-	"miniSoft/token"
+	"minisoft-compiler/lexer"
+	"minisoft-compiler/token"
 )
 
 const PROMPT = ">> "

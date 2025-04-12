@@ -1,6 +1,7 @@
 // Code generated from grammar/MinisoftParser.g4 by ANTLR 4.13.2. DO NOT EDIT.
 
 package parser // MinisoftParser
+
 import "github.com/antlr4-go/antlr/v4"
 
 type BaseMinisoftParserVisitor struct {
@@ -20,6 +21,10 @@ func (v *BaseMinisoftParserVisitor) VisitDeclaration(ctx *DeclarationContext) in
 }
 
 func (v *BaseMinisoftParserVisitor) VisitDeclarationList(ctx *DeclarationListContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseMinisoftParserVisitor) VisitParameters(ctx *ParametersContext) interface{} {
 	return v.VisitChildren(ctx)
 }
 
@@ -72,6 +77,10 @@ func (v *BaseMinisoftParserVisitor) VisitFacteur(ctx *FacteurContext) interface{
 }
 
 func (v *BaseMinisoftParserVisitor) VisitPrimary(ctx *PrimaryContext) interface{} {
+	return v.VisitChildren(ctx)
+}
+
+func (v *BaseMinisoftParserVisitor) VisitCall(ctx *CallContext) interface{} {
 	return v.VisitChildren(ctx)
 }
 

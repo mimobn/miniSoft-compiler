@@ -19,7 +19,10 @@ type Expression interface {
 
 // Program represents the root node of the AST
 type Program struct {
-	Statements []Statement
+	Name         string
+	Declarations []Declaration
+	Positions    map[Node]Position `json:"-"`
+	Statements   []Statement
 }
 
 func (p *Program) TokenLiteral() string {
