@@ -2,6 +2,7 @@ package lexer
 
 import (
 	"minisoft-compiler/token"
+	"strings"
 )
 
 type Lexer struct {
@@ -20,9 +21,44 @@ func New(input string) *Lexer {
 func (l *Lexer) NextToken() token.Token {
 	var tok token.Token
 
-	l.skipWhitespace()
+	for {
+		l.skipWhitespace()
+		rest := l.input[min(l.position, len(l.input)):]
+		end := ""
+		if strings.HasPrefix(rest, "<!-") {
+			end = "-!>"
+		} else if strings.HasPrefix(rest, "{--") {
+			end = "--}"
+		} else {
+			break
+		}
+		n := strings.Index(rest[3:], end)
+		if n < 0 {
+			for l.ch != 0 {
+				l.readChar()
+			}
+			return token.Token{Type: token.ILLEGAL, Literal: rest}
+		}
+		for range 3 + n + len(end) {
+			l.readChar()
+		}
+	}
 
 	switch l.ch {
+	case '"':
+		start := l.position
+		l.readChar()
+		for l.ch != 0 && l.ch != '"' && l.ch != '\n' {
+			if l.ch == '\\' && l.peekChar() != 0 {
+				l.readChar()
+			}
+			l.readChar()
+		}
+		if l.ch != '"' {
+			return token.Token{Type: token.ILLEGAL, Literal: l.input[start:l.position]}
+		}
+		l.readChar()
+		return token.Token{Type: token.STRING, Literal: l.input[start:l.position]}
 	case '=':
 		if l.peekChar() == '=' {
 			ch := l.ch
@@ -30,7 +66,7 @@ func (l *Lexer) NextToken() token.Token {
 			literal := string(ch) + string(l.ch)
 			tok = token.Token{Type: token.EQ, Literal: literal}
 		} else {
-			
+
 			tok = newToken(token.ASSIGN, l.ch)
 		}
 	case ':':
@@ -42,7 +78,7 @@ func (l *Lexer) NextToken() token.Token {
 		} else {
 			tok = newToken(token.DEFINE, l.ch)
 		}
-	
+
 	case '+':
 		tok = newToken(token.PLUS, l.ch)
 	case '-':
@@ -61,20 +97,22 @@ func (l *Lexer) NextToken() token.Token {
 	case '*':
 		tok = newToken(token.ASTERISK, l.ch)
 	case '<':
-		if l.peekChar() == '='{
+		if l.peekChar() == '=' {
 			ch := l.ch
 			l.readChar()
 			literal := string(ch) + string(l.ch)
-			tok = token.Token{Type:  token.LTE, Literal: literal}
-		}else {tok = newToken(token.LT, l.ch)}
+			tok = token.Token{Type: token.LTE, Literal: literal}
+		} else {
+			tok = newToken(token.LT, l.ch)
+		}
 	case '>':
-		if l.peekChar() == '='{
+		if l.peekChar() == '=' {
 			ch := l.ch
 			l.readChar()
 			literal := string(ch) + string(l.ch)
-			tok = token.Token{Type:  token.GTE, Literal: literal}
-		}else{	
-		tok = newToken(token.GT, l.ch)
+			tok = token.Token{Type: token.GTE, Literal: literal}
+		} else {
+			tok = newToken(token.GT, l.ch)
 		}
 	case ';':
 		tok = newToken(token.SEMICOLON, l.ch)
@@ -85,69 +123,68 @@ func (l *Lexer) NextToken() token.Token {
 	case '}':
 		tok = newToken(token.RBRACE, l.ch)
 	case '(':
-		if l.peekChar() == '+'{
+		if l.peekChar() == '+' {
 			ch := l.ch
 			l.readChar()
-			
+
 			literal := string(ch) + string(l.ch)
 			if isDigit(l.peekChar()) {
 				l.readChar()
 				tok.Type = token.PSIGNEDINT
 				var isDecimal bool
-			
+
 				tok.Literal, isDecimal = l.readNumber()
 				tok.Literal = literal + tok.Literal
 				if isDecimal {
-				tok.Type = token.PSIGNEDFLOAT
+					tok.Type = token.PSIGNEDFLOAT
 				}
-			
-				if l.ch== ')' {
+
+				if l.ch == ')' {
 					tok.Literal = tok.Literal + string(l.ch)
 					l.readChar()
 					return tok
-				}else{
-					
+				} else {
+
 					tok.Type = token.ILLEGAL
 					return tok
 				}
 			}
-		}else if l.peekChar() == '-'{
+		} else if l.peekChar() == '-' {
 			ch := l.ch
 			l.readChar()
-			
+
 			literal := string(ch) + string(l.ch)
 			if isDigit(l.peekChar()) {
 				l.readChar()
 				tok.Type = token.NSIGNEDINT
 				var isDecimal bool
-			
+
 				tok.Literal, isDecimal = l.readNumber()
 				tok.Literal = literal + tok.Literal
 				if isDecimal {
-				tok.Type = token.NSIGNEDFLOAT
+					tok.Type = token.NSIGNEDFLOAT
 				}
-			
-				if l.ch== ')' {
+
+				if l.ch == ')' {
 					tok.Literal = tok.Literal + string(l.ch)
 					l.readChar()
 					return tok
-				}else{
+				} else {
 					tok.Type = token.ILLEGAL
 					return tok
 				}
 			}
-		
-	}else{
-		tok = newToken(token.LPAREN, l.ch)
-	}
+
+		} else {
+			tok = newToken(token.LPAREN, l.ch)
+		}
 	case ')':
 		tok = newToken(token.RPAREN, l.ch)
 	case '[':
 		tok = newToken(token.LBRACKET, l.ch)
 	case ']':
 		tok = newToken(token.RBRACKET, l.ch)
-	
-	
+
 	case 0:
 		tok.Literal = ""
 		tok.Type = token.EOF
@@ -159,22 +196,22 @@ func (l *Lexer) NextToken() token.Token {
 		} else if isDigit(l.ch) {
 			tok.Type = token.INT
 			var isDecimal bool
-			tok.Literal,isDecimal = l.readNumber()
+			tok.Literal, isDecimal = l.readNumber()
 			if isDecimal {
 				tok.Type = token.FLOAT
 			}
 			return tok
-		} else if l.ch == '@'{
+		} else if l.ch == '@' {
 			l.readChar()
-			tok.Literal = "@" +l.readIdentifier()
-			if tok.Literal == "define" {
-			tok.Type = token.DEFINE_W	
-			return tok
-			}else{
+			tok.Literal = "@" + l.readIdentifier()
+			if tok.Literal == "@define" {
+				tok.Type = token.DEFINE_W
+				return tok
+			} else {
 				tok.Type = token.ILLEGAL
 				return tok
 			}
-		}else {
+		} else {
 			tok = newToken(token.ILLEGAL, l.ch)
 		}
 	}
@@ -222,22 +259,22 @@ func (l *Lexer) readNumber() (string, bool) {
 	}
 	if l.ch == '.' {
 		l.readChar()
-		for isDigit(l.ch){ 
+		for isDigit(l.ch) {
 			l.readChar()
 		}
-		return l.input[position:l.position], true	
+		return l.input[position:l.position], true
 	}
 	return l.input[position:l.position], false
 }
 
 func isFirstLetter(ch byte) bool {
-	return 'a' <= ch && ch <= 'z' || 'A' <= ch && ch <= 'Z' 
+	return 'a' <= ch && ch <= 'z' || 'A' <= ch && ch <= 'Z'
 }
-func isCharacter(ch byte) bool{
-	return 'a' <= ch && ch <= 'z'  || ch =='_' || '0' <= ch && ch <= '9'
+func isCharacter(ch byte) bool {
+	return 'a' <= ch && ch <= 'z' || ch == '_' || '0' <= ch && ch <= '9'
 }
-func isAlphanumerical(ch byte) bool{
-	return 'a' <= ch && ch <= 'z' || ch>='A' && ch<='Z' || ch =='_' || '0' <= ch && ch <= '9'
+func isAlphanumerical(ch byte) bool {
+	return 'a' <= ch && ch <= 'z' || ch >= 'A' && ch <= 'Z' || ch == '_' || '0' <= ch && ch <= '9'
 }
 
 func isDigit(ch byte) bool {

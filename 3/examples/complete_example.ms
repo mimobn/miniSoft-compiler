@@ -16,7 +16,7 @@ BeginPg
     {-- Basic arithmetic operations --}
     x := 5;
     y := 10;
-    z := 2.5;
+    z := 2;
     a := 3.14;
 
     {-- Using signed numbers --}
