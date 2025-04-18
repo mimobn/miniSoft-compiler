@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniSoft compiler</title><link rel="stylesheet" href="editor.css">
+<main><h1>MiniSoft compiler</h1>
+<div class="workspace"><section><div class="bar"><label for="source">Source</label><button id="check" disabled>Check code</button></div>
+<textarea id="source" spellcheck="false" autocapitalize="off">MainPrgrm squares;
+Var
+let square = fn(x: Int): Int { return x * x; };
+BeginPg
+    for i from 1 to 3 do {
+        output("Square: ", square(i));
+    }
+EndPg;</textarea>
+<pre id="status" role="status">Loading compiler…</pre></section>
+<section><h2>Syntax tree</h2><div id="tree"></div></section></div></main>
+<script src="wasm_exec.js"></script><script src="editor.js"></script></html>
+

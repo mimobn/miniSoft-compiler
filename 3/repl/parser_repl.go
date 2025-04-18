@@ -4,10 +4,10 @@ import (
 	"bufio"
 	"fmt"
 	"io"
+	"minisoft-compiler/parser"
+	"os/user"
 	"strconv"
 	"strings"
-	"os/user"
-	"minisoft-compiler/parser"
 
 	"github.com/antlr4-go/antlr/v4"
 )
@@ -21,222 +21,78 @@ func (el *ErrorListener) SyntaxError(recognizer antlr.Recognizer, offendingSymbo
 	el.Errors = append(el.Errors, fmt.Sprintf("line %d:%d %s", line, column, msg))
 }
 
-func toBool(val interface{}) bool {
-	switch v := val.(type) {
-	case bool:
-		return v
-	case float64:
-		return v != 0
-	default:
-		return false
+func truth(b bool) float64 {
+	if b {
+		return 1
 	}
+	return 0
 }
-func toFloat(val interface{}) float64 {
-	switch v := val.(type) {
-	case bool:
-		if v {
-			return 1.0
+func evaluateExpression(ctx antlr.ParseTree) (float64, error) {
+	if p, ok := ctx.(*parser.PrimaryContext); ok {
+		if p.ID() != nil || p.Call() != nil {
+			return 0, fmt.Errorf("names require a program declaration")
 		}
-		return 0.0
-	case float64:
-		return v
-	default:
-		panic("unsupported type in toFloat")
+		if p.Expression() != nil {
+			v, err := evaluateExpression(p.Expression())
+			if p.NOT() != nil {
+				v = truth(v == 0)
+			}
+			return v, err
+		}
+		return strconv.ParseFloat(strings.Join(strings.Fields(strings.Trim(p.GetText(), "()")), ""), 64)
 	}
-}
-
-func evaluateExpression(ctx antlr.ParseTree) (interface{}, error) {
-	switch t := ctx.(type) {
-	case *parser.ExpressionContext:
-		return evaluateExpression(t.LogicalOr())
-
-	case *parser.LogicalOrContext:
-		left, err := evaluateExpression(t.LogicalAnd(0))
+	left, err := evaluateExpression(ctx.GetChild(0).(antlr.ParseTree))
+	if err != nil {
+		return 0, err
+	}
+	for i := 1; i < ctx.GetChildCount(); i += 2 {
+		op := ctx.GetChild(i).(antlr.TerminalNode).GetText()
+		if op == "AND" && left == 0 {
+			continue
+		}
+		if op == "OR" && left != 0 {
+			left = 1
+			continue
+		}
+		right, err := evaluateExpression(ctx.GetChild(i + 1).(antlr.ParseTree))
 		if err != nil {
-			return nil, err
+			return 0, err
 		}
-		if len(t.AllLogicalAnd()) > 1 {
-			right, err := evaluateExpression(t.LogicalAnd(1))
-			if err != nil {
-				return nil, err
+		switch op {
+		case "+":
+			left += right
+		case "-":
+			left -= right
+		case "*":
+			left *= right
+		case "/":
+			if right == 0 {
+				return 0, fmt.Errorf("division by zero")
 			}
-			result := toBool(left) || toBool(right)
-			if result {
-				return 1.0, nil
-			}
-			return 0.0, nil
-		}
-		return left, nil
-
-	case *parser.LogicalAndContext:
-		left, err := evaluateExpression(t.Equality(0))
-		if err != nil {
-			return nil, err
-		}
-		if len(t.AllEquality()) > 1 {
-			right, err := evaluateExpression(t.Equality(1))
-			if err != nil {
-				return nil, err
-			}
-			result := toBool(left) && toBool(right)
-			if result {
-				return 1.0, nil
-			}
-			return 0.0, nil
-		}
-		return left, nil
-
-	case *parser.EqualityContext:
-		left, err := evaluateExpression(t.Comparison(0))
-		if err != nil {
-			return nil, err
-		}
-		if len(t.AllComparison()) > 1 {
-			right, err := evaluateExpression(t.Comparison(1))
-			if err != nil {
-				return nil, err
-			}
-			op := t.GetChild(1).(antlr.TerminalNode).GetText()
-			switch op {
-			case "==":
-				if left == right {
-					return 1.0, nil
-				}
-				return 0.0, nil
-			case "!=":
-				if left != right {
-					return 1.0, nil
-				}
-				return 0.0, nil
-			}
-		}
-		return left, nil
-
-	case *parser.ComparisonContext:
-		left, err := evaluateExpression(t.Terme(0))
-		if err != nil {
-			return nil, err
-		}
-		if len(t.AllTerme()) > 1 {
-			right, err := evaluateExpression(t.Terme(1))
-			if err != nil {
-				return nil, err
-			}
-			op := t.GetChild(1).(antlr.TerminalNode).GetText()
-			l := left.(float64)
-			r := right.(float64)
-			switch op {
-			case "<":
-				if l < r {
-					return 1.0, nil
-				}
-				return 0.0, nil
-			case ">":
-				if l > r {
-					return 1.0, nil
-				}
-				return 0.0, nil
-			case "<=":
-				if l <= r {
-					return 1.0, nil
-				}
-				return 0.0, nil
-			case ">=":
-				if l >= r {
-					return 1.0, nil
-				}
-				return 0.0, nil
-			}
-		}
-		return left, nil
-
-	case *parser.TermeContext:
-		left, err := evaluateExpression(t.Facteur(0))
-		if err != nil {
-			return nil, err
-		}
-		if len(t.AllFacteur()) > 1 {
-			right, err := evaluateExpression(t.Facteur(1))
-			if err != nil {
-				return nil, err
-			}
-			right = toFloat(right)
-			left = toFloat(left)
-			op := t.GetChild(1).(antlr.TerminalNode).GetText()
-			switch op {
-			case "+":
-				return left.(float64) + right.(float64), nil
-			case "-":
-				return left.(float64) - right.(float64), nil
-			}
-		}
-		return left, nil
-
-	case *parser.FacteurContext:
-		left, err := evaluateExpression(t.Primary(0))
-		if err != nil {
-			return nil, err
-		}
-		if len(t.AllPrimary()) > 1 {
-			right, err := evaluateExpression(t.Primary(1))
-			if err != nil {
-				return nil, err
-			}
-			op := t.GetChild(1).(antlr.TerminalNode).GetText()
-			switch op {
-			case "*":
-				return left.(float64) * right.(float64), nil
-			case "/":
-				return left.(float64) / right.(float64), nil
-			}
-		}
-		return left, nil
-
-	case *parser.PrimaryContext:
-		if t.ENTIER() != nil {
-			val, _ := strconv.ParseFloat(t.ENTIER().GetText(), 64)
-			return val, nil
-		}
-		if t.REEL() != nil {
-			val, _ := strconv.ParseFloat(t.REEL().GetText(), 64)
-			return val, nil
-		}
-		if t.ENTIER_S() != nil {
-			text := t.ENTIER_S().GetText()
-			text = strings.Trim(text, "()")
-			val, _ := strconv.ParseFloat(text, 64)
-			return val, nil
-		}
-		if t.REEL_S() != nil {
-			text := t.REEL_S().GetText()
-			text = strings.Trim(text, "()")
-			val, _ := strconv.ParseFloat(text, 64)
-			return val, nil
-		}
-		if t.LPAREN() != nil {
-			return evaluateExpression(t.Expression())
-		}
-		if t.NOT() != nil {
-			val, err := evaluateExpression(t.Expression())
-			if err != nil {
-				return nil, err
-			}
-			result := !toBool(val)
-			if result {
-				return 1.0, nil
-			}
-			return 0.0, nil
+			left /= right
+		case "<":
+			left = truth(left < right)
+		case ">":
+			left = truth(left > right)
+		case "<=":
+			left = truth(left <= right)
+		case ">=":
+			left = truth(left >= right)
+		case "==":
+			left = truth(left == right)
+		case "!=":
+			left = truth(left != right)
+		case "AND", "OR":
+			left = truth(right != 0)
 		}
 	}
-
-	return nil, fmt.Errorf("unsupported expression type")
+	return left, nil
 }
-
 
 func StartParserREPL(in io.Reader, out io.Writer) {
 	scanner := bufio.NewScanner(in)
 
-		user, err := user.Current()
+	user, err := user.Current()
 	if err != nil {
 		panic(err)
 	}
@@ -265,12 +121,17 @@ func StartParserREPL(in io.Reader, out io.Writer) {
 
 		// Create parser with error listener
 		p := parser.NewMinisoftParser(stream)
-		errorListener := &ErrorListener{}
+		errorListener := &ErrorListener{DefaultErrorListener: antlr.NewDefaultErrorListener()}
+		lexer.RemoveErrorListeners()
+		lexer.AddErrorListener(errorListener)
 		p.RemoveErrorListeners()
 		p.AddErrorListener(errorListener)
 
 		// Try to parse the expression
 		tree := p.Expression()
+		if stream.LA(1) != antlr.TokenEOF {
+			errorListener.Errors = append(errorListener.Errors, "unexpected trailing input")
+		}
 
 		// Print errors if any
 		if len(errorListener.Errors) > 0 {

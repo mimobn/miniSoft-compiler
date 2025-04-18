@@ -51,7 +51,7 @@ func cli() error {
 	if *debug {
 		enc := json.NewEncoder(os.Stderr)
 		enc.SetIndent("", "  ")
-		if err := enc.Encode(p); err != nil {
+		if err := enc.Encode(p.Tree()); err != nil {
 			return err
 		}
 	}
