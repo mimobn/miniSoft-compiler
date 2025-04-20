@@ -27,20 +27,27 @@ type diagnostics struct {
 func (d *diagnostics) SyntaxError(_ antlr.Recognizer, _ interface{}, line, col int, msg string, _ antlr.RecognitionException) {
 	d.messages = append(d.messages, fmt.Sprintf("%d:%d: %s", line, col+1, msg))
 }
+
+type checkedLexer struct {
+	antlr.Lexer
+	diagnostics *diagnostics
+}
+
+func (l *checkedLexer) NextToken() antlr.Token {
+	t := l.Lexer.NextToken()
+	if t.GetTokenType() == MinisoftLexerID {
+		if err := ast.ValidateIdentifier(t.GetText()); err != nil {
+			l.diagnostics.SyntaxError(nil, nil, t.GetLine(), t.GetColumn(), err.Error(), nil)
+		}
+	}
+	return t
+}
 func (p *Parser) Parse(source string) (*ast.Program, error) {
 	d := &diagnostics{DefaultErrorListener: antlr.NewDefaultErrorListener()}
 	l := NewMinisoftLexer(antlr.NewInputStream(source))
 	l.RemoveErrorListeners()
 	l.AddErrorListener(d)
-	tokens := antlr.NewCommonTokenStream(l, 0)
-	tokens.Fill()
-	for _, t := range tokens.GetAllTokens() {
-		if t.GetTokenType() == MinisoftLexerID {
-			if err := ast.ValidateIdentifier(t.GetText()); err != nil {
-				d.SyntaxError(nil, nil, t.GetLine(), t.GetColumn(), err.Error(), nil)
-			}
-		}
-	}
+	tokens := antlr.NewCommonTokenStream(&checkedLexer{l, d}, 0)
 	a := NewMinisoftParser(tokens)
 	a.RemoveErrorListeners()
 	a.AddErrorListener(d)

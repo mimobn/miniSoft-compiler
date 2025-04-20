@@ -216,7 +216,12 @@ func (g *emitter) body(stmts []ast.Statement) {
 			g.line("if (scanf(\"%s\", &%s) != 1) { fputs(\"invalid input\\n\", stderr); return 1; }", format, v.code)
 		case *ast.OutputStatement:
 			if n.Message != "" {
-				g.line("fputs(%s, stdout);", strings.ReplaceAll(n.Message, "?", `\?`))
+				literal, err := cString(n.Message)
+				if err != nil {
+					g.fail(pos, "%s", err)
+					continue
+				}
+				g.line("fwrite(%[1]s, 1, sizeof(%[1]s)-1, stdout);", literal)
 			}
 			for _, e := range n.Values {
 				v := g.expr(e)
