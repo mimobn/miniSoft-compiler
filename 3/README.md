@@ -63,34 +63,48 @@ A compiler for the Minisoft programming language Implemented with go.
 - Single-line comments: `< !- comment -!>`
 - Multi-line comments: `{-- comment --}`
 
-## Building and Running
+## Functions
 
-### Prerequisites
-- Go 1.16 or later
-- ANTLR 4.13.2
+Declare functions in the Var section. Parameters and the return value have explicit types. A function body contains a single return expression. Functions can call other declared functions.
 
-### Build Steps
-1. Generate parser code:
-   ```
-   java -jar antlr-4.13.2-complete.jar -Dlanguage=Go -o parser grammar/MinisoftLexer.g4
-   java -jar antlr-4.13.2-complete.jar -Dlanguage=Go -o parser grammar/MinisoftParser.g4
-   ```
+~~~text
+let square = fn(x: Int): Int { return x * x; };
+~~~
 
-2. Build the compiler:
-   ```
-   go build -o minisoft
-   ```
+An Int value can be used where a Float is expected. Assigning a Float to an Int is an error. Integer literals range from -32768 to 32767. Scalars and arrays start at zero. Array indices start at zero and are checked at runtime. A for-loop introduces a local Int counter. The loop includes its end value and accepts positive and negative steps.
 
-### Usage
-```
-./minisoft [options] <source_file>
-```
+## Build and run
 
-Options:
-- `file.ms`: compiles the file
-- `-repl [lexer | parser]`: runs repl
-- `-debug`: Enable debug mode   // not yet implemented
-- `-run`: Run the compiled program // not yet
+Use Go 1.24 or newer. Run these commands from this directory. The generated parser is included. To regenerate it after changing the grammar, run generate.bat or its Java command on another platform.
+
+~~~sh
+go test ./...
+go run . examples/tutorial.ms
+go run . -o tutorial.c examples/tutorial.ms
+go run . -run examples/tutorial.ms
+go run . -debug examples/tutorial.ms
+go run . -repl parser
+go run . -repl lexer
+~~~
+
+Compilation writes C99 to build/<source filename>.c by default. The -run option invokes gcc, or the executable named by CC, and forwards standard input and output. The -debug option writes the JSON syntax tree to standard error. Use go build . to build the current native executable.
+
+## Browser editor
+
+Build the editor using the Go toolchain. In PowerShell:
+
+~~~powershell
+$env:GOOS = "js"
+$env:GOARCH = "wasm"
+go build -trimpath -ldflags="-s -w" -o web/compiler.wasm ./cmd/editor
+Remove-Item Env:GOOS, Env:GOARCH
+Copy-Item "$(go env GOROOT)/lib/wasm/wasm_exec.js" web/
+python -m http.server 8000 --directory web
+~~~
+
+Open http://localhost:8000. Edit the sample or paste a program. The editor checks it as you type and shows the expandable syntax tree. For example, replace the loop's output expression with an undeclared name to see its line and column.
+
+For GitHub Pages, choose GitHub Actions under Settings ? Pages. The repository workflow tests the compiler, builds the editor and deploys it on pushes to main or a manual dispatch.
 
 ## Example
 ```
