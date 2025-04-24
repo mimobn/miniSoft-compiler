@@ -73,6 +73,8 @@ let square = fn(x: Int): Int { return x * x; };
 
 An Int value can be used where a Float is expected. Assigning a Float to an Int is an error. Integer literals range from -32768 to 32767. Scalars and arrays start at zero. Array indices start at zero and are checked at runtime. A for-loop introduces a local Int counter. The loop includes its end value and accepts positive and negative steps.
 
+Integer division truncates toward zero. If the divisor evaluates to zero, the native program prints the source line and column and exits with an error.
+
 ## Build and run
 
 Use Go 1.24 or newer. Run these commands from this directory. The generated parser is included. To regenerate it after changing the grammar, run generate.bat or its Java command on another platform.

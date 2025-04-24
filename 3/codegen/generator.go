@@ -77,6 +77,14 @@ func Compile(p *ast.Program) (string, error) {
 	g := &emitter{program: p, symbols: make(map[string]ast.Declaration)}
 	g.line("#include <stdio.h>\n#include <stdlib.h>")
 	g.line("static int checked_index(int i,int n){ if(i<0 || i>=n){ fputs(\"array index out of bounds\\n\", stderr); exit(1); } return i; }")
+	g.line("static int checked_divisor(int divisor, int line, int column) {")
+	g.line("    if (divisor == 0) {")
+	g.line("        fprintf(stderr, \"%%d:%%d: integer division by zero\\n\", line, column);")
+	g.line("        exit(EXIT_FAILURE);")
+	g.line("    }")
+	g.line("    return divisor;")
+	g.line("}")
+
 	for _, d := range p.Declarations {
 		if _, ok := g.symbols[d.Name]; ok {
 			g.fail(d.Position, "duplicate declaration of %s", d.Name)
@@ -191,6 +199,9 @@ func (g *emitter) expr(e ast.Expression) value {
 			if a.typ == "Float" || b.typ == "Float" {
 				t = "Float"
 			}
+		}
+		if op == "/" && t == "Int" {
+			b.code = fmt.Sprintf("checked_divisor(%s, %d, %d)", b.code, pos.Line, pos.Column)
 		}
 		return value{"(" + a.code + " " + op + " " + b.code + ")", t}
 	}

@@ -2,6 +2,8 @@
 
 MiniSoft is a teaching language created at USTHB. The Go compiler in [3/](3/) parses MiniSoft, checks declarations and types, and generates C99. The web editor runs the same parser and checker locally through WebAssembly. Directories `1/` and `2/` contain earlier compiler experiments.
 
+[Open the MiniSoft browser editor](https://mimobn.github.io/miniSoft-compiler/)
+
 ## Run the tutorial
 
 Install Go 1.24 or newer and a C99 compiler such as GCC. From the repository root:

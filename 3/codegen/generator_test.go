@@ -27,3 +27,24 @@ func TestSemanticErrors(t *testing.T) {
 		}
 	}
 }
+
+func TestDivisionOperandTypes(t *testing.T) {
+	for _, test := range []struct {
+		expression string
+		checked    bool
+	}{
+		{"8 / divisor", true}, {"8.0 / divisor", false}, {"8 / 2.0", false},
+	} {
+		program, err := parser.NewParser().Parse("MainPrgrm p; Var let divisor: Int; BeginPg output(" + test.expression + "); EndPg;")
+		if err != nil {
+			t.Fatal(err)
+		}
+		code, err := Compile(program)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := strings.Contains(code, "/ checked_divisor("); got != test.checked {
+			t.Errorf("%s: checked = %t, want %t", test.expression, got, test.checked)
+		}
+	}
+}
